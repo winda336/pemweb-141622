@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $b['status'] === 'pending') {
     exit;
 }
 $title = 'Pembayaran';
-include 'header.php'; ?>
+include __DIR__ . '/header.php';?>
 <section>
     <div class="wrap">
         <div class="box">
@@ -31,4 +31,4 @@ include 'header.php'; ?>
         </div>
     </div>
 </section>
-<?php include 'footer.php';
+<?php include __DIR__ . '/footer.php';

@@ -1,4 +1,4 @@
-<?php require 'config.php';
+<?php require __DIR__ . '/config.php';
 $b = null;
 $err = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -11,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $err = 'Data tidak ditemukan. Periksa kode dan email/telepon.';
 }
 $title = 'Cek Status';
-include 'header.php'; ?>
+include __DIR__ . '/header.php';?>
 <section>
     <div class="wrap">
         <div class="box">
@@ -27,4 +27,4 @@ include 'header.php'; ?>
         </div>
     </div>
 </section>
-<?php include 'footer.php';
+<?php include __DIR__ . '/footer.php';

@@ -1,4 +1,4 @@
-<?php require 'config.php';
+<?php require __DIR__ . '/config.php';
 $err = '';
 $us = $pdo->query('SELECT * FROM units WHERE is_active=1')->fetchAll();
 $v = $_POST + ['unit_id' => $_GET['unit'] ?? '', 'check_in' => '', 'check_out' => '', 'qty' => 1, 'name' => $_SESSION['u']['name'] ?? '', 'email' => '', 'phone' => ''];
@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   }
 }
 $title = 'Booking';
-include 'header.php'; ?>
+include __DIR__ . '/header.php';?>
 <section>
   <div class="wrap">
     <div class="box">
@@ -53,4 +53,4 @@ include 'header.php'; ?>
   </div>
 </section>
 <script>const $ = i => document.getElementById(i); function h() { const n = Math.round((new Date($('b').value) - new Date($('a').value)) / 864e5), p = $('u').selectedOptions[0].dataset.p; let t = n > 0 ? n * p * (+$('q').value || 0) : 0; if ($('i').checked) t = Math.round(t * 1.1); $('t').textContent = 'Rp ' + t.toLocaleString('id-ID') } ['u', 'a', 'b', 'q', 'i'].forEach(i => $(i).addEventListener('input', h)); h()</script>
-<?php include 'footer.php';
+<?php include __DIR__ . '/footer.php';

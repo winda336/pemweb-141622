@@ -1,6 +1,6 @@
-<?php require 'config.php';
+<?php require __DIR__ . '/config.php';
 $title = 'Berhasil';
-include 'header.php'; ?>
+include __DIR__ . '/header.php';?>
 <section>
     <div class="wrap">
         <div class="box" style="text-align:center">
@@ -11,4 +11,4 @@ include 'header.php'; ?>
         </div>
     </div>
 </section>
-<?php include 'footer.php';
+<?php include __DIR__ . '/footer.php';
