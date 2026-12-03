@@ -99,14 +99,19 @@ function buatKode(PDO $pdo): string {
 // ID user yang sedang login (null kalau belum login atau tidak ditemukan di tabel users).
 // Mencoba beberapa nama kunci session yang umum dipakai.
 function userLoginId(PDO $pdo): ?int {
-    $id = $_SESSION['user_id']
-        ?? ($_SESSION['user']['id'] ?? ($_SESSION['id'] ?? null));
+    $id = $_SESSION['u']['id'] ?? null;
+
     if (!$id) {
         return null;
     }
-    $s = $pdo->prepare("SELECT id FROM users WHERE id = ? AND is_active = 1");
+
+    $s = $pdo->prepare(
+        "SELECT id FROM users WHERE id = ? AND is_active = 1"
+    );
     $s->execute([(int)$id]);
+
     $ada = $s->fetchColumn();
+
     return $ada ? (int)$ada : null;
 }
 
