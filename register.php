@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             !filter_var($m, FILTER_VALIDATE_EMAIL) ||
             mb_strlen($m) > 150 ||
             mb_strlen($phone) > 20 ||
-            strlen($p) >72
+            strlen($p) <6 || strlen($p) >72
         ) {
             $err = 'Periksa nama, email, telepon, dan password minimal 6 karakter.';
         } else {
