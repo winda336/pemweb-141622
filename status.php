@@ -266,9 +266,4 @@ gayaBooking();
 
     <?php endif; ?>
 </div>
-<<<<<<< HEAD
 <?php include __DIR__ . '/footer.php'; ?>
-=======
-
-<?php include __DIR__ . '/footer.php'; ?>
->>>>>>> 148bfd022736fe8077cebca4a5dc522116e9b5b9

@@ -23,7 +23,7 @@
     document.querySelectorAll('input[type=password]').forEach(function (i) {
         var w = document.createElement('div'); w.style.position = 'relative'; i.parentNode.insertBefore(w, i); w.appendChild(i); i.style.paddingRight = '42px';
         var b = document.createElement('button'); b.type = 'button'; b.textContent = '👁'; b.setAttribute('aria-label', 'Tampilkan password');
-        b.style.cssText = 'position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;font-size:1.1rem';
+        b.style.cssText = 'position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;padding:0;cursor:pointer;font-size:1.1rem';
         b.onclick = function () { i.type = i.type === 'password' ? 'text' : 'password' }; w.appendChild(b);
     });
 </script>
