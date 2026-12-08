@@ -3,6 +3,15 @@ require __DIR__ . '/config.php';
 require __DIR__ . '/availability.php';
 cekKoneksi();
 
+// Wajib login untuk booking
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+if (empty($_SESSION['u'])) {
+    header('Location: login.php');
+    exit;
+}
+
 $units = $pdo->query(
     "SELECT id, name, category, capacity, total_units, price_per_night
      FROM units WHERE is_active = 1 ORDER BY category, name"
@@ -90,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     );
                     $ins->execute([
                         $kode,
-                        userLoginId($pdo),
+                        (int)$_SESSION['u']['id'],
                         $old['unit_id'],
                         $old['check_in'],
                         $old['check_out'],

@@ -1,5 +1,4 @@
-<?php
-require_once __DIR__ . '/config.php';
+<?php require_once __DIR__ . '/config.php';
 $u = $_SESSION['u'] ?? null;
 ?>
 <!DOCTYPE html>
@@ -26,6 +25,10 @@ $u = $_SESSION['u'] ?? null;
             <a href="unit.php">Unit</a>
             <a href="artikel.php">Artikel</a>
             <a href="status.php">Cek Status</a>
+
+            <?php if ($u && file_exists(__DIR__ . '/profil.php')): ?>
+                <a href="profil.php">Profil</a>
+            <?php endif; ?>
 
             <?php if ($u && $u['role'] === 'staff'): ?>
                 <a href="staff_dashboard.php">Dashboard Staff</a>
