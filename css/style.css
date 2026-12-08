@@ -61,3 +61,42 @@ input[type=checkbox]{width:auto}
 .ok{background:#e3f1e3;color:#1f5a2a;padding:10px 14px;border-radius:10px;margin-bottom:12px}
 .tbl{width:100%;border-collapse:collapse;background:#fff}.tbl td,.tbl th{padding:9px;border-bottom:1px solid #eee;text-align:left;font-size:.9rem}
 .kode{font-size:1.6rem;font-weight:700;color:var(--terakota);letter-spacing:1px}
+
+/* ===== Tombol form (oranye) ===== */
+button,
+input[type=submit],
+input[type=button] {
+  display: inline-block;
+  background: var(--terakota);
+  color: var(--putih);
+  padding: 11px 24px;
+  border: 0;
+  border-radius: 999px;
+  font: 600 1rem 'Poppins', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+button:hover,
+input[type=submit]:hover,
+input[type=button]:hover {
+  filter: brightness(1.08);
+}
+
+/* tombol outline */
+button.alt,
+.btn.alt {
+  background: transparent;
+  border: 2px solid var(--putih);
+}
+
+.bk-wrap form button.btn {
+  background: var(--terakota);
+  color: var(--putih);
+  padding: 11px 24px;
+  border: 0;
+  border-radius: 999px;
+  font: 600 1rem 'Poppins', system-ui, sans-serif;
+  cursor: pointer;
+  display: inline-block;
+  margin-top: 24px !important;
+}

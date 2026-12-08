@@ -52,7 +52,7 @@ gayaBooking();
         <label for="kontak">Email atau nomor telepon saat booking</label>
         <input type="text" name="kontak" id="kontak" maxlength="150" value="<?= e($kontak) ?>" required>
 
-        <p><button type="submit">Cek status</button></p>
+        <p style="margin-top:24px"><button type="submit" class="btn tombol">Cek status</button></p>
     </form>
 
     <?php if ($sudahCari && !$b): ?>
