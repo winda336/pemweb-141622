@@ -427,13 +427,38 @@ button.alt,
 html {
     min-height: 100%;
 }
-
 body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
 }
-
 body > footer {
     margin-top: auto;
+}
+
+/* Layout halaman cek status booking */
+.bk-wrap:has(> form[action="status.php"]) {
+    width: min(680px, calc(100% - 32px));
+    box-sizing: border-box;
+    margin: 40px auto;
+    padding: clamp(20px, 4vw, 32px);
+    background: #fffdfa;
+    border: 1px solid #e3dfd5;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(47, 74, 58, 0.08);
+}
+
+.bk-wrap:has(> form[action="status.php"]) h2 {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.bk-wrap > form[action="status.php"] input,
+.bk-wrap > form[action="status.php"] textarea {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.bk-wrap > form[action="status.php"] button {
+    width: 100%;
 }
