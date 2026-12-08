@@ -2,8 +2,14 @@
 require 'config.php';
 need(['staff', 'admin']);
 
-$msg = '';
+$msg = $_SESSION['unit_flash'] ?? '';
+unset($_SESSION['unit_flash']);
 $err = '';
+
+function logUnitAction($pdo, $action, $id, $description) {
+    $log = $pdo->prepare("INSERT INTO audit_logs (user_id, action, entity_type, entity_id, description, ip_address) VALUES (?, ?, 'unit', ?, ?, ?)");
+    $log->execute([$_SESSION['u']['id'], $action, $id, $description, $_SERVER['REMOTE_ADDR'] ?? null]);
+}
 
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -15,6 +21,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             throw new Exception('Permintaan tidak valid. Muat ulang halaman.');
         }
 
+        $pdo->beginTransaction();
+
         if (isset($_POST['hapus'])) {
             $id = filter_var($_POST['hapus'], FILTER_VALIDATE_INT);
 
@@ -22,9 +30,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new Exception('ID unit tidak valid.');
             }
 
+            $cek = $pdo->prepare('SELECT name FROM units WHERE id = ? FOR UPDATE');
+            $cek->execute([$id]);
+            $unit = $cek->fetch();
+            if (!$unit) {
+                throw new Exception('Unit tidak ditemukan.');
+            }
+            $cek = $pdo->prepare('SELECT COUNT(*) FROM bookings WHERE unit_id = ?');
+            $cek->execute([$id]);
+            if ((int) $cek->fetchColumn() > 0) {
+                throw new Exception('Unit memiliki riwayat booking. Nonaktifkan melalui Ubah, bukan hapus.');
+            }
+
             $stmt = $pdo->prepare('DELETE FROM units WHERE id = ?');
             $stmt->execute([$id]);
 
+            if ($stmt->rowCount()) {
+                logUnitAction($pdo, 'delete_unit', $id, 'Menghapus unit: ' . $unit['name']);
+            }
             $msg = $stmt->rowCount() ? 'Unit berhasil dihapus.' : 'Unit tidak ditemukan.';
 
         } else {
@@ -72,7 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     throw new Exception('ID unit tidak valid.');
                 }
 
-                $cek = $pdo->prepare('SELECT id FROM units WHERE id = ?');
+                $cek = $pdo->prepare('SELECT id FROM units WHERE id = ? FOR UPDATE');
                 $cek->execute([$id]);
 
                 if (!$cek->fetch()) {
@@ -92,6 +115,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $kapasitas, $stok, $harga, $aktif, $id
                 ]);
 
+                logUnitAction($pdo, 'update_unit', $id, 'Memperbarui unit: ' . $nama);
                 $msg = 'Unit berhasil diperbarui.';
 
             } else {
@@ -107,14 +131,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $kapasitas, $stok, $harga, $aktif
                 ]);
 
+                $newId = (int) $pdo->lastInsertId();
+                logUnitAction($pdo, 'create_unit', $newId, 'Menambahkan unit: ' . $nama);
                 $msg = 'Unit berhasil ditambahkan.';
             }
         }
 
+        $pdo->commit();
+        $_SESSION['unit_flash'] = $msg;
+        header('Location: admin_units.php');
+        exit;
     } catch (PDOException $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        error_log($e->getMessage());
         $err = 'Data gagal disimpan. Periksa kembali data unit.';
     } catch (Throwable $e) {
-        $err = $e->getMessage();
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        $err = $e instanceof Exception ? $e->getMessage() : 'Terjadi kesalahan saat memproses unit.';
     }
 }
 
@@ -122,7 +155,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $ed = [
     'id' => '',
     'name' => '',
-    'category' => 'dome',
+    'category' => '',
     'description' => '',
     'capacity' => 2,
     'total_units' => 1,
@@ -141,7 +174,20 @@ $title = 'Kelola Unit';
 include 'header.php';
 ?>
 
-<section>
+<style>
+.units-admin .au-table-scroll { overflow-x: auto; background: #fff; border: 1px solid #e6e5dc; border-radius: 14px; }
+.units-admin .tbl { width: 100%; min-width: 660px; border-collapse: collapse; }
+.units-admin .tbl th, .units-admin .tbl td { padding: 12px; text-align: left; }
+.units-admin .tbl th { background: #e8eee7; color: #2f4a3a; }
+.units-admin .au-actions { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.units-admin .au-edit, .units-admin .au-delete { display: inline-block; font: inherit; font-size: .85rem; font-weight: 600; padding: 7px 12px; border-radius: 8px; text-decoration: none; cursor: pointer; }
+.units-admin .au-edit { color: #2f4a3a; background: #e8eee7; }
+.units-admin .au-delete { color: #922f2f; border: 1px solid #e3c7c7; background: #fff; }
+.units-admin .au-form { width: 100%; max-width: 760px; margin: 0 auto; }
+.units-admin .au-form input:not([type=checkbox]), .units-admin .au-form select, .units-admin .au-form textarea { width: 100%; box-sizing: border-box; }
+.units-admin .au-form .au-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+</style>
+<section class="units-admin">
     <div class="wrap">
         <h2>Kelola Unit</h2>
 
@@ -149,7 +195,11 @@ include 'header.php';
             <div class="ok"><?= e($msg) ?></div>
         <?php endif; ?>
 
-        <div style="overflow-x:auto">
+        <?php if ($err): ?>
+            <div class="err" role="alert"><?= e($err) ?></div>
+        <?php endif; ?>
+
+        <div class="au-table-scroll" tabindex="0" aria-label="Daftar unit, dapat digulir">
             <table class="tbl">
                 <tr>
                     <th>Nama</th>
@@ -168,11 +218,13 @@ include 'header.php';
                         <td><?= rp($x['price_per_night']) ?></td>
                         <td><?= $x['is_active'] ? 'Ya' : 'Tidak' ?></td>
                         <td>
-                            <a href="?edit=<?= $x['id'] ?>">Ubah</a>
+                            <div class="au-actions">
+                            <a class="au-edit" href="?edit=<?= (int) $x['id'] ?>#form-unit">Ubah</a>
                             <form method="post" style="display:inline" onsubmit="return confirm('Hapus?')">
                                 <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']) ?>">
-                                <button name="hapus" value="<?= $x['id'] ?>">Hapus</button>
+                                <button class="au-delete" name="hapus" value="<?= (int) $x['id'] ?>">Hapus</button>
                             </form>
+                            </div>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -181,7 +233,7 @@ include 'header.php';
 
         <br>
 
-        <div class="box">
+        <div class="box au-form" id="form-unit">
             <h3><?= $ed['id'] ? 'Ubah' : 'Tambah' ?> Unit</h3>
 
             <form method="post">
@@ -196,7 +248,7 @@ include 'header.php';
 
                 <label>Kategori
                     <select name="category" required>
-                        <option value="">-- Pilih Kategori --</option>
+                        <option value="" disabled <?= $ed['category'] === '' ? 'selected' : '' ?>>Pilih Kategori</option>
 
                         <option value="dome" <?= $ed['category'] === 'dome' ? 'selected' : '' ?>>
                             Dome
@@ -217,15 +269,15 @@ include 'header.php';
                 </label>
 
                 <label>Kapasitas
-                    <input type="number" name="capacity" value="<?= e($ed['capacity']) ?>">
+                    <input type="number" name="capacity" min="1" required value="<?= e($ed['capacity']) ?>">
                 </label>
 
                 <label>Stok unit
-                    <input type="number" name="total_units" value="<?= e($ed['total_units']) ?>">
+                    <input type="number" name="total_units" min="0" required value="<?= e($ed['total_units']) ?>">
                 </label>
 
                 <label>Tarif / malam
-                    <input type="number" name="price" value="<?= e($ed['price_per_night']) ?>">
+                    <input type="number" name="price" min="0" step="0.01" required value="<?= e($ed['price_per_night']) ?>">
                 </label>
 
                 <label>
@@ -234,7 +286,10 @@ include 'header.php';
                 </label>
 
                 <br>
-                <button class="btn">Simpan</button>
+                <div class="au-buttons">
+                    <button class="btn" type="submit">Simpan</button>
+                    <?php if ($ed['id']): ?><a href="admin_units.php#form-unit">Batal ubah</a><?php endif; ?>
+                </div>
             </form>
         </div>
     </div>
