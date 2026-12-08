@@ -3,7 +3,7 @@
         <div class="grid">
             <div>
                 <h3>Lembah Raras Glamping</h3>
-                <p>Menginap nyaman di tengah alam, tanpa ribet.</p>
+                <p>Tentrem ing Lembah, Raras ing Ati.</p>
             </div>
             <div>
                 <h3>Kontak</h3>
