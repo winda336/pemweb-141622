@@ -462,3 +462,15 @@ body > footer {
 .bk-wrap > form[action="status.php"] button {
     width: 100%;
 }
+
+/* Jarak antara formulir dan hasil cek status */
+.bk-wrap:has(> form[action="status.php"]) > h3 {
+    margin-top: 28px;
+    margin-bottom: 16px;
+    padding-top: 24px;
+    border-top: 1px solid #dddcd3;
+}
+
+.bk-wrap > form[action="status.php"] > p {
+    margin-bottom: 0;
+}
