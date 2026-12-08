@@ -1,2 +1,3 @@
 config/db.php
 .env
+config.local.php
