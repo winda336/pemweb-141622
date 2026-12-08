@@ -61,3 +61,36 @@ input[type=checkbox]{width:auto}
 .ok{background:#e3f1e3;color:#1f5a2a;padding:10px 14px;border-radius:10px;margin-bottom:12px}
 .tbl{width:100%;border-collapse:collapse;background:#fff}.tbl td,.tbl th{padding:9px;border-bottom:1px solid #eee;text-align:left;font-size:.9rem}
 .kode{font-size:1.6rem;font-weight:700;color:var(--terakota);letter-spacing:1px}
+
+.password-wrapper {
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+.password-wrapper input {
+    flex: 1;
+    min-width: 0;
+}
+
+.password-toggle {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.eye-icon {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
