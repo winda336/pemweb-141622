@@ -142,7 +142,7 @@ gayaBooking();
         <input type="text" name="kontak" id="kontak" maxlength="150"
                value="<?= e($kontak) ?>" required>
 
-        <p><button type="submit">Cek status</button></p>
+        <p style="margin-top:24px"><button type="submit" class="btn tombol">Cek status</button></p>
     </form>
 
     <?php if ($sudahCari && !$b): ?>
@@ -266,5 +266,9 @@ gayaBooking();
 
     <?php endif; ?>
 </div>
+<<<<<<< HEAD
+<?php include __DIR__ . '/footer.php'; ?>
+=======
 
 <?php include __DIR__ . '/footer.php'; ?>
+>>>>>>> 148bfd022736fe8077cebca4a5dc522116e9b5b9

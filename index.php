@@ -3,7 +3,7 @@ $title = "Lembah Raras Glamping";
 include "header.php"; ?>
 <div class="hero">
     <div class="wrap">
-        <h1>Menginap di Tengah Alam, Tetap Nyaman</h1>
+        <h1>Tentrem ing Lembah, Raras ing Ati</h1>
         <p>Pilih dome, cabin, atau treehouse. Cek ketersediaan, booking online, dan bayar dalam beberapa menit.</p><a
             class="btn" href="unit.php">Lihat Unit</a><a class="btn alt" href="status.php">Cek Status Booking</a>
     </div>
