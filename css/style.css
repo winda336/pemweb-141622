@@ -422,3 +422,18 @@ button.alt,
     stroke-linecap: round;
     stroke-linejoin: round;
 }
+
+/* Sticky footer */
+html {
+    min-height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+body > footer {
+    margin-top: auto;
+}
