@@ -195,7 +195,15 @@ include __DIR__ . '/header.php';
 <div class="lr-inner">
     <div class="lr-intro">
         <div><h2>Jadwal Reservasi</h2><p class="lr-muted">Pantau nama tamu, unit, dan jadwal menginap dalam satu halaman.</p></div>
-        <a class="lr-button lr-outline" href="staff_dashboard.php">&larr; Dashboard Staff</a>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a class="lr-button lr-outline" href="staff_dashboard.php">
+                &larr; Dashboard Staff
+            </a>
+
+            <a class="lr-button" href="staff_scan.php">
+                Scan QR
+            </a>
+        </div>
     </div>
     <div class="lr-stats">
         <div class="lr-stat"><label>Check-in hari ini</label><strong><?= (int)$summary['arrivals'] ?></strong><p class="lr-muted">Reservasi terkonfirmasi</p></div>

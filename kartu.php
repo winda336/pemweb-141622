@@ -7,51 +7,6 @@ cekKoneksi();
 const JAM_CHECKIN  = '14.00';
 const JAM_CHECKOUT = '12.00';
 
-// QR
-if (!function_exists('qrDummySvg')) {
-    function qrDummySvg(string $isi, int $px = 160): string {
-        $n = 21;
-        $bits = '';
-        foreach (str_split(hash('sha256', $isi)) as $h) {
-            $bits .= str_pad(base_convert($h, 16, 2), 4, '0', STR_PAD_LEFT);
-        }
-        $g = [];
-        for ($y = 0; $y < $n; $y++) {
-            for ($x = 0; $x < $n; $x++) {
-                $g[$y][$x] = $bits[($y * $n + $x) % strlen($bits)] === '1';
-            }
-        }
-        // pola penanda di tiga sudut
-        foreach ([[0, 0], [$n - 7, 0], [0, $n - 7]] as $pos) {
-            $ox = $pos[0];
-            $oy = $pos[1];
-            for ($dy = -1; $dy <= 7; $dy++) {
-                for ($dx = -1; $dx <= 7; $dx++) {
-                    $x = $ox + $dx;
-                    $y = $oy + $dy;
-                    if ($x < 0 || $y < 0 || $x >= $n || $y >= $n) {
-                        continue;
-                    }
-                    $dalam = ($dx >= 0 && $dx <= 6 && $dy >= 0 && $dy <= 6);
-                    $tepi  = ($dx == 0 || $dx == 6 || $dy == 0 || $dy == 6);
-                    $inti  = ($dx >= 2 && $dx <= 4 && $dy >= 2 && $dy <= 4);
-                    $g[$y][$x] = $dalam && ($tepi || $inti);
-                }
-            }
-        }
-        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' . $n . ' ' . $n . '" width="' . $px . '" height="' . $px
-             . '" shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="' . $n . '" height="' . $n . '" fill="#fff"/>';
-        for ($y = 0; $y < $n; $y++) {
-            for ($x = 0; $x < $n; $x++) {
-                if ($g[$y][$x]) {
-                    $svg .= '<rect x="' . $x . '" y="' . $y . '" width="1" height="1" fill="#000"/>';
-                }
-            }
-        }
-        return $svg . '</svg>';
-    }
-}
-
 // Cari booking dari kode + email atau telepon
 function cariBookingKartu(PDO $pdo, string $kode, string $kontak): ?array {
     $tel = preg_replace('/[\s\-]/', '', $kontak);
@@ -97,11 +52,15 @@ gayaBooking();
 .ttd{display:flex;gap:24px;margin-top:10px}
 .ttd div{flex:1;border-top:1px solid #333;padding-top:6px;text-align:center;margin-top:48px;font-size:.9rem}
 .catatan-kecil{font-size:.9rem;color:#555}
+#lr-kartu-qr{width:168px;max-width:100%;margin:0 auto;min-height:168px;display:grid;place-items:center;background:white}
+#lr-kartu-qr svg{display:block;width:100%;height:auto}
+#lr-kartu-qr .qr-fallback{padding:8px;font-size:.8rem;color:#555}
 @media print{
     header,footer,.no-print{display:none !important}
     .bk-wrap{margin:0;max-width:100%}
     .kartu{border-color:#000;break-inside:avoid}
     .ganti-halaman{break-before:page}
+    #lr-kartu-qr{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
 </style>
 
@@ -146,8 +105,10 @@ gayaBooking();
                     <div class="bk-kode"><?= e($b['booking_code']) ?></div>
                 </div>
                 <div style="text-align:center">
-                    <?= qrDummySvg($b['booking_code']) ?>
-                    <div class="catatan-kecil">QR pemindaian</div>
+                    <div id="lr-kartu-qr" data-code="<?= e($b['booking_code']) ?>">
+                        <span class="qr-fallback">QR belum tersedia. Gunakan kode booking untuk verifikasi manual.</span>
+                    </div>
+                    <div class="catatan-kecil">QR verifikasi reservasi</div>
                 </div>
             </div>
 
@@ -197,6 +158,27 @@ gayaBooking();
                 <div>Petugas</div>
             </div>
         </div>
+        <script src="js/qrcode.min.js"></script>
+        <script>
+        (function () {
+            const target = document.getElementById('lr-kartu-qr');
+            if (!target || typeof qrcode !== 'function') return;
+            try {
+                const qr = qrcode(0, 'M');
+                qr.addData(target.dataset.code);
+                qr.make();
+                // Empat modul ruang putih (quiet zone) agar mudah dipindai.
+                target.innerHTML = qr.createSvgTag(4, 16);
+                const svg = target.querySelector('svg');
+                if (svg) {
+                    svg.setAttribute('role', 'img');
+                    svg.setAttribute('aria-label', 'QR kode booking');
+                }
+            } catch (_) {
+                target.textContent = 'QR belum tersedia. Gunakan kode booking untuk verifikasi manual.';
+            }
+        })();
+        </script>
     <?php endif; ?>
 </div>
 <?php include __DIR__ . '/footer.php'; ?>
