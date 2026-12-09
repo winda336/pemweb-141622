@@ -1,4 +1,3 @@
-
 <?php
 require __DIR__ . '/config.php';
 require __DIR__ . '/availability.php';
@@ -130,19 +129,16 @@ gayaBooking();
     <h2>Cek Status Booking</h2>
 
     <form method="post" action="status.php">
-        <input type="hidden" name="csrf_token"
-               value="<?= e($_SESSION['csrf_token']) ?>">
+        <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']) ?>">
 
         <label for="kode">Kode booking</label>
-        <input type="text" name="kode" id="kode" maxlength="30"
-               placeholder="GLM-20261202-A7K2"
-               value="<?= e($kode) ?>" required>
+        <input type="text" name="kode" id="kode" maxlength="30" placeholder="GLM-20261202-A7K2" value="<?= e($kode) ?>"
+            required>
 
         <label for="kontak">Email atau nomor telepon saat booking</label>
-        <input type="text" name="kontak" id="kontak" maxlength="150"
-               value="<?= e($kontak) ?>" required>
+        <input type="text" name="kontak" id="kontak" maxlength="150" value="<?= e($kontak) ?>" required>
 
-        <p style="margin-top:24px"><button type="submit" class="btn tombol">Cek status</button></p>
+        <p style="margin-top:24px"><button type="submit" class="btn">Cek status</button></p>
     </form>
 
     <?php if ($sudahCari && !$b): ?>
@@ -152,7 +148,7 @@ gayaBooking();
     <?php endif; ?>
 
     <?php if ($pesan): ?>
-        <div class="bk-success">
+        <div class="bk-ok">
             <?= e($pesan) ?>
         </div>
     <?php endif; ?>
@@ -175,7 +171,7 @@ gayaBooking();
             </tr>
             <tr>
                 <td>Unit</td>
-                <td><?= e($b['unit_name']) ?> x <?= (int)$b['qty_units'] ?></td>
+                <td><?= e($b['unit_name']) ?> x <?= (int) $b['qty_units'] ?></td>
             </tr>
             <tr>
                 <td>Check-in</td>
@@ -183,7 +179,7 @@ gayaBooking();
             </tr>
             <tr>
                 <td>Check-out</td>
-                <td><?= e($b['check_out']) ?> (<?= (int)$b['nights'] ?> malam)</td>
+                <td><?= e($b['check_out']) ?> (<?= (int) $b['nights'] ?> malam)</td>
             </tr>
             <tr>
                 <td>Asuransi</td>
@@ -216,11 +212,20 @@ gayaBooking();
 
         <?php if ($b['status'] === 'pending'): ?>
             <p>
-                <a class="tombol"
-                   href="bayar.php?kode=<?= urlencode($b['booking_code']) ?>">
+                <a class="btn" href="bayar.php?kode=<?= urlencode($b['booking_code']) ?>">
                     Lanjut bayar
                 </a>
             </p>
+        <?php endif; ?>
+
+        <?php if ($b['status'] === 'confirmed' || $b['status'] === 'completed'): ?>
+            <div style="margin:16px 0 28px">
+                <form method="post" action="kartu.php" style="display:inline">
+                    <input type="hidden" name="kode" value="<?= e($b['booking_code']) ?>">
+                    <input type="hidden" name="kontak" value="<?= e($kontak) ?>">
+                    <button type="submit" class="btn">Kartu check-in</button>
+                </form>
+            </div>
         <?php endif; ?>
 
         <?php if (
@@ -228,34 +233,30 @@ gayaBooking();
             && !$batal
             && $b['check_in'] >= date('Y-m-d')
         ): ?>
-            <hr>
+            <hr style="margin:28px 0">
 
             <h3>Ajukan Pembatalan</h3>
             <p>Jika ingin membatalkan booking, silakan isi alasan pembatalan berikut.</p>
 
             <form method="post" action="status.php">
-                <input type="hidden" name="kode"
-                       value="<?= e($b['booking_code']) ?>">
+                <input type="hidden" name="kode" value="<?= e($b['booking_code']) ?>">
 
-                <input type="hidden" name="kontak"
-                       value="<?= e($kontak) ?>">
+                <input type="hidden" name="kontak" value="<?= e($kontak) ?>">
 
-                <input type="hidden" name="csrf_token"
-                       value="<?= e($_SESSION['csrf_token']) ?>">
+                <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']) ?>">
 
-                <input type="hidden" name="aksi"
-                       value="ajukan_pembatalan">
+                <input type="hidden" name="aksi" value="ajukan_pembatalan">
 
                 <label for="alasan">Alasan pembatalan</label>
-                <textarea name="alasan" id="alasan"
-                          rows="4" maxlength="1000"
-                          placeholder="Tuliskan alasan pembatalan..."
-                          required><?= e($alasan) ?></textarea>
+                <textarea name="alasan" id="alasan" rows="4" maxlength="1000" placeholder="Tuliskan alasan pembatalan..."
+                    required><?= e($alasan) ?></textarea>
 
-                <button type="submit"
+                <p style="margin-top:16px">
+                    <button type="submit" class="btn"
                         onclick="return confirm('Yakin ingin mengajukan pembatalan booking ini?')">
-                    Ajukan Pembatalan
-                </button>
+                        Ajukan Pembatalan
+                    </button>
+                </p>
             </form>
 
         <?php elseif ($batal): ?>
