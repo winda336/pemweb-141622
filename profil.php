@@ -92,6 +92,18 @@ include 'header.php';
     .profile-hint { font-size: .85rem; color: #56645a; margin: 8px 0; }
     @media (max-width: 720px) { .profile-grid { grid-template-columns: 1fr; } .profile-card { padding: 18px; } }
 
+
+    .password-panel > summary { display: flex; align-items: center; gap: 14px; cursor: pointer; list-style: none; }
+    .password-panel > summary::-webkit-details-marker { display: none; }
+    .password-panel > summary:focus-visible { outline: 2px solid #2e4a3a; outline-offset: 5px; border-radius: 6px; }
+    .password-panel .password-icon { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; background: #e3ebe1; color: #2e4a3a; }
+    .password-panel .password-heading { flex: 1; min-width: 0; }
+    .password-panel .password-title { display: block; font-family: Georgia, serif; font-size: 1.2rem; font-weight: 700; color: #2e4a3a; }
+    .password-panel .profile-hint { display: block; margin: 4px 0 0; }
+    .password-panel .password-arrow { flex-shrink: 0; color: #2e4a3a; transition: transform .2s ease; }
+    .password-panel[open] .password-arrow { transform: rotate(180deg); }
+    .password-panel > form { margin-top: 20px; padding-top: 18px; border-top: 1px solid #e4e5dd; }
+
     /* Tampilan kode booking dan ikon salin */
     .booking-code-copy {
         display: flex;
@@ -183,8 +195,12 @@ include 'header.php';
                         <button class="btn" type="submit">Simpan Perubahan</button>
                     </form>
                 </div>
-                <div class="profile-card">
-                    <h3>Ubah Password</h3>
+                <details class="profile-card password-panel"<?= $err !== '' && ($_POST['action'] ?? '') === 'password' ? ' open' : '' ?>>
+                    <summary>
+                        <span class="password-icon" aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4M12 15v2"/></svg></span>
+                        <span class="password-heading"><span class="password-title">Ubah Password</span><span class="profile-hint">Perbarui password untuk keamanan akun Anda.</span></span>
+                        <svg class="password-arrow" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                    </summary>
                     <form method="post">
                         <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']) ?>">
                         <input type="hidden" name="action" value="password">
@@ -195,7 +211,7 @@ include 'header.php';
                         <p class="profile-hint">Gunakan minimal 6 karakter; disarankan password yang panjang dan unik.</p>
                         <button class="btn" type="submit">Perbarui Password</button>
                     </form>
-                </div>
+                </details>
             </div>
         </div>
 
