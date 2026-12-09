@@ -156,6 +156,7 @@ $lrManagement = in_array($role, ['staff', 'admin'], true);
                     <summary>Operasional</summary>
                     <div class="lr-nav-panel">
                         <a href="staff_dashboard.php">Dashboard Staff</a>
+                        <a href="staff_reservations.php">Jadwal Reservasi</a>
                         <a href="staff_cancellations.php">Kelola Pembatalan</a>
                         <a href="admin_units.php">Kelola Unit</a>
                     </div>
