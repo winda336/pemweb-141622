@@ -23,15 +23,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $token = $_POST['csrf_token'] ?? '';
     if (!is_string($token) || !hash_equals($_SESSION['csrf_token'], $token)) {
         $err = 'Permintaan tidak valid. Muat ulang halaman.';
-    } elseif (($_POST['action'] ?? '') === 'name') {
+    } elseif (($_POST['action'] ?? '') === 'profile') {
         $name = is_string($_POST['name'] ?? null) ? trim($_POST['name']) : '';
+        $email = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
+        $phone = is_string($_POST['phone'] ?? null) ? trim($_POST['phone']) : '';
+        $profileInput = ['name' => $name, 'email' => $email, 'phone' => $phone];
         if ($name === '' || mb_strlen($name) > 100) {
             $err = 'Nama wajib diisi, maksimal 100 karakter.';
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 150) {
+            $err = 'Masukkan alamat email yang valid.';
+        } elseif ($phone !== '' && (strlen($phone) > 20 || !preg_match('/^\+?[0-9][0-9 .()\-]*$/D', $phone) || strlen(preg_replace('/\D/', '', $phone)) < 8 || strlen(preg_replace('/\D/', '', $phone)) > 15)) {
+            $err = 'Masukkan nomor HP yang valid (8–15 digit).';
         } else {
-            $stmt = $pdo->prepare('UPDATE users SET name=? WHERE id=?');
-            $stmt->execute([$name, $id]);
-            $_SESSION['u']['name'] = $name;
-            $_SESSION['profile_flash'] = 'Nama berhasil diperbarui.';
+            $check = $pdo->prepare('SELECT id FROM users WHERE email=? AND id<>?');
+            $check->execute([$email, $id]);
+            if ($check->fetch()) {
+                $err = 'Email sudah digunakan oleh akun lain.';
+            } else {
+                try {
+                    $stmt = $pdo->prepare('UPDATE users SET name=?, email=?, phone=? WHERE id=? AND is_active=1');
+                    $stmt->execute([$name, $email, $phone === '' ? null : $phone, $id]);
+                    $_SESSION['u']['name'] = $name;
+                    $_SESSION['profile_flash'] = 'Profil berhasil diperbarui.';
+                } catch (PDOException $ex) {
+                    if ((int)($ex->errorInfo[1] ?? 0) === 1062) {
+                        $err = 'Email sudah digunakan oleh akun lain.';
+                    } else {
+                        $err = 'Profil gagal diperbarui. Silakan coba lagi.';
+                    }
+                }
+            }
         }
     } elseif (($_POST['action'] ?? '') === 'password') {
         $old = $_POST['old_password'] ?? '';
@@ -77,7 +98,7 @@ include 'header.php';
 
 <style>
     .profile-intro { color: #56645a; margin: 0 0 24px; }
-    .profile-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 22px; align-items: start; margin-bottom: 32px; }
+    .profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; margin-bottom: 32px; }
     .profile-card { background: #fff; border: 1px solid #e4e5dd; border-radius: 16px; padding: 24px; min-width: 0; box-shadow: 0 4px 16px #2e4a3a0a; }
     .profile-card h3 { margin: 0 0 14px; color: #2e4a3a; }
     .profile-avatar { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: #e3ebe1; color: #2e4a3a; margin: 0 auto 14px; }
@@ -86,7 +107,10 @@ include 'header.php';
     .profile-data { margin: 20px 0 0; }
     .profile-data dt { font-size: .85rem; color: #56645a; margin-top: 14px; }
     .profile-data dd { margin: 4px 0 0; overflow-wrap: anywhere; }
-    .profile-settings { display: grid; gap: 18px; min-width: 0; }
+    .profile-edit { display: flex; flex-direction: column; justify-content: center; }
+    .profile-settings { display: grid; gap: 22px; min-width: 0; }
+    .profile-grid > aside { box-sizing: border-box; min-height: var(--identity-min-height, 0px); }
+    .profile-edit { box-sizing: border-box; min-height: var(--edit-min-height, 0px); }
     .profile-card input { box-sizing: border-box; width: 100%; }
     .profile-card .btn { margin-top: 14px; }
     .profile-hint { font-size: .85rem; color: #56645a; margin: 8px 0; }
@@ -102,7 +126,7 @@ include 'header.php';
     .password-panel .profile-hint { display: block; margin: 4px 0 0; }
     .password-panel .password-arrow { flex-shrink: 0; color: #2e4a3a; transition: transform .2s ease; }
     .password-panel[open] .password-arrow { transform: rotate(180deg); }
-    .password-panel > form { margin-top: 20px; padding-top: 18px; border-top: 1px solid #e4e5dd; }
+    .password-panel > form { max-width: 620px; margin-top: 20px; padding-top: 18px; border-top: 1px solid #e4e5dd; }
 
     /* Tampilan kode booking dan ikon salin */
     .booking-code-copy {
@@ -180,18 +204,20 @@ include 'header.php';
                 </div>
                 <dl class="profile-data">
                     <dt>Nama lengkap</dt><dd><?= e($me['name']) ?></dd>
-                    <dt>Email terdaftar</dt><dd><?= e($me['email']) ?></dd>
-                    <dt>Nomor HP terdaftar</dt><dd><?= e($me['phone'] ?: 'Belum dicantumkan') ?></dd>
+                    <dt>Email saat ini</dt><dd><?= e($me['email']) ?></dd>
+                    <dt>Nomor HP saat ini</dt><dd><?= e($me['phone'] ?: 'Belum dicantumkan') ?></dd>
                 </dl>
             </aside>
             <div class="profile-settings">
-                <div class="profile-card">
+                <div class="profile-card profile-edit">
                     <h3>Edit Profil</h3>
                     <form method="post">
                         <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']) ?>">
-                        <input type="hidden" name="action" value="name">
-                        <label>Nama lengkap<input name="name" maxlength="100" autocomplete="name" value="<?= e($me['name']) ?>" required></label>
-                        <p class="profile-hint">Email dan nomor HP ditampilkan sesuai data pendaftaran.</p>
+                        <input type="hidden" name="action" value="profile">
+                        <label>Nama lengkap<input name="name" maxlength="100" autocomplete="name" value="<?= e($profileInput['name'] ?? $me['name']) ?>" required></label>
+                        <label>Email<input type="email" name="email" maxlength="150" autocomplete="email" value="<?= e($profileInput['email'] ?? $me['email']) ?>" required></label>
+                        <label>Nomor HP<input type="tel" name="phone" maxlength="20" autocomplete="tel" value="<?= e($profileInput['phone'] ?? $me['phone'] ?? '') ?>"></label>
+                        <p class="profile-hint">Email baru akan digunakan untuk login berikutnya. Nomor HP boleh dikosongkan.</p>
                         <button class="btn" type="submit">Simpan Perubahan</button>
                     </form>
                 </div>
@@ -214,6 +240,42 @@ include 'header.php';
                 </details>
             </div>
         </div>
+
+        <script>
+        (() => {
+            const grid = document.querySelector('.profile-grid');
+            const identity = grid.querySelector('aside.profile-card');
+            const settings = grid.querySelector('.profile-settings');
+            const panel = settings.querySelector('.password-panel');
+            const summary = panel.querySelector('summary');
+            const mobile = window.matchMedia('(max-width: 720px)');
+            const edit = settings.querySelector('.profile-edit');
+            function alignProfile() {
+                grid.style.removeProperty('--identity-min-height');
+                settings.style.removeProperty('--edit-min-height');
+                if (mobile.matches) return;
+                const css = getComputedStyle(panel);
+                const gap = parseFloat(getComputedStyle(settings).rowGap) || 0;
+                const closedHeight = summary.getBoundingClientRect().height +
+                    ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth']
+                        .reduce((sum, key) => sum + (parseFloat(css[key]) || 0), 0);
+                const left = identity.getBoundingClientRect().height;
+                const right = edit.getBoundingClientRect().height + gap + closedHeight;
+                if (right > left) grid.style.setProperty('--identity-min-height', right + 'px');
+                else settings.style.setProperty('--edit-min-height', Math.max(0, left - gap - closedHeight) + 'px');
+            }
+            alignProfile();
+            if (typeof ResizeObserver !== 'undefined') {
+                const observer = new ResizeObserver(alignProfile);
+                observer.observe(identity.querySelector('.profile-identity'));
+                observer.observe(identity.querySelector('.profile-data'));
+                observer.observe(edit.querySelector('form'));
+                observer.observe(summary);
+            }
+            window.addEventListener('resize', alignProfile);
+            if (document.fonts) document.fonts.ready.then(alignProfile);
+        })();
+        </script>
 
         <h3>Riwayat Booking</h3>
 
