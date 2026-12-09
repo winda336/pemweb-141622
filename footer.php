@@ -9,8 +9,13 @@
             <div>
                 <h3>Kontak</h3>
                 <p>
-                    &#128222; 0812-0000-0000<br>
-                    &#9993; halo@lembahraras.test
+                    <a href="https://wa.me/62895391880488" target="_blank" rel="noopener noreferrer">
+                        &#128222; 0895-3918-80488
+                    </a>
+                    <br>
+                    <a href="mailto:priscadaniza2018@student.uns.ac.id">
+                        &#9993; priscadaniza2018@student.uns.ac.id
+                    </a>
                 </p>
             </div>
 
@@ -25,79 +30,79 @@
         </div>
 
         <p class="copy">
-            &copy; 2026 Lembah Raras Glamping - proyek kuliah
+            &copy; Lembah Raras Glamping 
         </p>
     </div>
 </footer>
 
 <style>
-.lr-password-wrap {
-    position: relative;
-    display: block;
-    width: 100%;
-}
+    .lr-password-wrap {
+        position: relative;
+        display: block;
+        width: 100%;
+    }
 
-.lr-password-wrap > input {
-    width: 100%;
-    box-sizing: border-box;
-    padding-right: 45px;
-    margin: 0;
-}
+    .lr-password-wrap>input {
+        width: 100%;
+        box-sizing: border-box;
+        padding-right: 45px;
+        margin: 0;
+    }
 
-.lr-password-wrap > .lr-password-toggle {
-    position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    background: transparent;
-    border: none;
-    box-shadow: none;
-    padding: 0;
-    margin: 0;
-    width: 22px;
-    height: 22px;
-    color: #555;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
+    .lr-password-wrap>.lr-password-toggle {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        margin: 0;
+        width: 22px;
+        height: 22px;
+        color: #555;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
 
-.lr-password-toggle svg {
-    width: 20px;
-    height: 20px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
+    .lr-password-toggle svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
 
-input::-ms-reveal,
-input::-ms-clear {
-    display: none;
-}
+    input::-ms-reveal,
+    input::-ms-clear {
+        display: none;
+    }
 </style>
 
 <script>
-function salin(t, b) {
-    const x = document.createElement('textarea');
-    x.value = t;
-    document.body.appendChild(x);
-    x.select();
-    document.execCommand('copy');
-    x.remove();
-    b.textContent = 'Tersalin \u2713';
-}
+    function salin(t, b) {
+        const x = document.createElement('textarea');
+        x.value = t;
+        document.body.appendChild(x);
+        x.select();
+        document.execCommand('copy');
+        x.remove();
+        b.textContent = 'Tersalin \u2713';
+    }
 
-const eyeOpen = `
+    const eyeOpen = `
     <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
         <circle cx="12" cy="12" r="3"/>
     </svg>
 `;
 
-const eyeClosed = `
+    const eyeClosed = `
     <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M3 3l18 18"/>
         <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
@@ -106,47 +111,48 @@ const eyeClosed = `
     </svg>
 `;
 
-document.querySelectorAll('input[type="password"]').forEach(function (input) {
-    let wrapper = input.closest('.password-wrapper');
-    let button;
+    document.querySelectorAll('input[type="password"]').forEach(function (input) {
+        let wrapper = input.closest('.password-wrapper');
+        let button;
 
-    if (wrapper) {
-        button = wrapper.querySelector('.password-toggle');
-    } else {
-        wrapper = document.createElement('span');
-        input.parentNode.insertBefore(wrapper, input);
-        wrapper.appendChild(input);
-    }
+        if (wrapper) {
+            button = wrapper.querySelector('.password-toggle');
+        } else {
+            wrapper = document.createElement('span');
+            input.parentNode.insertBefore(wrapper, input);
+            wrapper.appendChild(input);
+        }
 
-    wrapper.className = 'lr-password-wrap';
+        wrapper.className = 'lr-password-wrap';
 
-    if (!button) {
-        button = document.createElement('button');
-        wrapper.appendChild(button);
-    }
+        if (!button) {
+            button = document.createElement('button');
+            wrapper.appendChild(button);
+        }
 
-    button.type = 'button';
-    button.className = 'lr-password-toggle';
+        button.type = 'button';
+        button.className = 'lr-password-toggle';
 
-    function updateIcon() {
-        const hidden = input.type === 'password';
+        function updateIcon() {
+            const hidden = input.type === 'password';
 
-        button.innerHTML = hidden ? eyeClosed : eyeOpen;
+            button.innerHTML = hidden ? eyeClosed : eyeOpen;
 
-        button.setAttribute(
-            'aria-label',
-            hidden ? 'Tampilkan password' : 'Sembunyikan password'
-        );
-    }
+            button.setAttribute(
+                'aria-label',
+                hidden ? 'Tampilkan password' : 'Sembunyikan password'
+            );
+        }
 
-    button.onclick = function () {
-        input.type = input.type === 'password' ? 'text' : 'password';
+        button.onclick = function () {
+            input.type = input.type === 'password' ? 'text' : 'password';
+            updateIcon();
+        };
+
         updateIcon();
-    };
-
-    updateIcon();
-});
+    });
 </script>
 
 </body>
+
 </html>
