@@ -104,7 +104,7 @@ $kat = $pdo->query("
             <div class="card">
                 <div class="body">
                     <h3>Tanpa Asuransi</h3>
-                    <p>Tarif dasar. Kebijakan refund mengikuti keputusan tim (usulan: tidak ada).</p>
+                    <p>refund tidak berlaku untuk pembatalan yang dilakukan tanpa menggunakan asuransi</p>
                 </div>
             </div>
 
