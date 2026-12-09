@@ -7,7 +7,7 @@ cekKoneksi();
 const JAM_CHECKIN  = '14.00';
 const JAM_CHECKOUT = '12.00';
 
-// QR dummy: pola dibuat dari kode booking (bukan QR sungguhan, hanya ilustrasi)
+// QR
 if (!function_exists('qrDummySvg')) {
     function qrDummySvg(string $isi, int $px = 160): string {
         $n = 21;
@@ -40,7 +40,7 @@ if (!function_exists('qrDummySvg')) {
             }
         }
         $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' . $n . ' ' . $n . '" width="' . $px . '" height="' . $px
-             . '" shape-rendering="crispEdges" role="img" aria-label="QR dummy"><rect width="' . $n . '" height="' . $n . '" fill="#fff"/>';
+             . '" shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="' . $n . '" height="' . $n . '" fill="#fff"/>';
         for ($y = 0; $y < $n; $y++) {
             for ($x = 0; $x < $n; $x++) {
                 if ($g[$y][$x]) {
@@ -147,7 +147,7 @@ gayaBooking();
                 </div>
                 <div style="text-align:center">
                     <?= qrDummySvg($b['booking_code']) ?>
-                    <div class="catatan-kecil">QR dummy untuk simulasi pemindaian</div>
+                    <div class="catatan-kecil">QR pemindaian</div>
                 </div>
             </div>
 

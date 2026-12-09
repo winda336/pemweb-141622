@@ -184,18 +184,18 @@ gayaBooking();
             <input type="hidden" name="csrf_token"
                    value="<?= e($_SESSION['csrf_token']) ?>">
 
-            <label for="metode">Metode pembayaran (dummy)</label>
+            <label for="metode">Metode pembayaran</label>
 
             <select name="metode" id="metode" required>
-                <option value="dummy_transfer">Transfer (dummy)</option>
-                <option value="dummy_qris">QRIS (dummy)</option>
+                <option value="dummy_transfer">Transfer</option>
+                <option value="dummy_qris">QRIS</option>
             </select>
 
             <p style="color:#555">
-                Ini pembayaran simulasi. Tidak ada uang yang dipotong.
+                Hanya pembayaran simulasi. Tidak ada uang yang dipotong.
             </p>
 
-            <button type="submit">Bayar (dummy)</button>
+            <button type="submit">Bayar</button>
         </form>
 
     <?php endif; ?>

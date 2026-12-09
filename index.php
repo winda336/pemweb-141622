@@ -61,7 +61,6 @@ include "header.php"; ?>
             </div>
             <div class="card">
                 <h3>Bayar</h3>
-                <p>Pembayaran dummy, lalu booking terkonfirmasi.</p>
             </div>
             <div class="card">
                 <h3>Simpan Kode</h3>
